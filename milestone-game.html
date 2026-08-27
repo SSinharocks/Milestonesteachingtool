@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developmental Milestones in Practice — Teaching Tool for Learners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3F6F4;
+    --panel:#FFFFFF;
+    --ink:#16241F;
+    --ink-soft:#4B5B54;
+    --teal:#2F6F5E;
+    --teal-dark:#1E4A3D;
+    --teal-pale:#E4EFEA;
+    --amber:#D6A24C;
+    --amber-pale:#F7EBD4;
+    --brick:#B5533A;
+    --brick-pale:#F5E2DC;
+    --line:#D8E2DC;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Public Sans', sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* Header */
+  header{position:relative;padding:36px 24px 28px;margin-bottom:24px;border-radius:16px;background:var(--panel);border:1px solid var(--line);overflow:hidden;}
+  header svg.curve{position:absolute;right:-10px;top:-10px;width:340px;height:200px;opacity:0.5;}
+  header .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:600;}
+  header h1{font-family:'Fraunces',serif;font-weight:600;font-size:34px;margin:6px 0 8px;max-width:640px;}
+  header p{color:var(--ink-soft);max-width:560px;margin:0;font-size:15px;}
+
+  /* Tabs */
+  nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px;}
+  nav.tabs button{
+    font-family:'Public Sans',sans-serif;font-weight:600;font-size:14px;
+    padding:10px 16px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink-soft);cursor:pointer;
+    transition:all .15s ease;
+  }
+  nav.tabs button:hover{border-color:var(--teal);color:var(--teal-dark);}
+  nav.tabs button.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+  nav.tabs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+
+  h2.section-title{font-family:'Fraunces',serif;font-weight:600;font-size:22px;margin:0 0 4px;}
+  p.section-sub{color:var(--ink-soft);font-size:14.5px;margin:0 0 20px;max-width:640px;}
+
+  /* ---- Jeopardy ---- */
+  .scoreboard{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px;}
+  .team{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:12px;min-width:180px;}
+  .team input.team-name{border:none;background:transparent;font-family:'Public Sans';font-weight:700;font-size:14px;color:var(--ink);width:90px;}
+  .team .score{font-family:'IBM Plex Mono';font-weight:600;font-size:18px;color:var(--teal-dark);min-width:36px;text-align:right;}
+  .team button{border:1px solid var(--line);background:var(--bg);border-radius:6px;width:26px;height:26px;cursor:pointer;font-weight:700;color:var(--ink-soft);}
+  .team button:hover{border-color:var(--teal);color:var(--teal-dark);}
+  #add-team{border:1px dashed var(--line);background:transparent;border-radius:var(--radius);padding:12px 16px;color:var(--ink-soft);cursor:pointer;font-size:14px;}
+
+  .board-wrap{overflow-x:auto;padding-bottom:6px;}
+  .board{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));grid-template-rows:auto repeat(5,1fr);grid-auto-flow:column;gap:6px;margin-top:10px;min-width:680px;}
+  .cat-head{background:var(--teal-dark);color:#fff;font-family:'Public Sans';font-weight:700;font-size:12.5px;text-align:center;padding:10px 6px;border-radius:8px;display:flex;align-items:center;justify-content:center;line-height:1.25;min-height:44px;}
+  .clue-cell{
+    background:var(--teal);color:var(--amber-pale);border:none;border-radius:8px;
+    font-family:'IBM Plex Mono';font-weight:600;font-size:20px;cursor:pointer;
+    aspect-ratio:1.3/1;transition:transform .1s ease, background .15s ease;
+  }
+  .clue-cell:hover{background:var(--teal-dark);}
+  .clue-cell:active{transform:scale(.97);}
+  .clue-cell.used{background:var(--line);color:var(--line);cursor:default;}
+  .clue-cell.used:hover{background:var(--line);}
+
+  .clue-modal-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(22,36,31,.55);
+    align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .clue-modal-backdrop.open{display:flex;}
+  .clue-modal{background:var(--panel);border-radius:16px;max-width:560px;width:100%;padding:32px;position:relative;}
+  .clue-modal .cat-tag{font-family:'IBM Plex Mono';font-size:12px;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+  .clue-modal .pts{float:right;color:var(--amber);font-family:'IBM Plex Mono';font-weight:600;}
+  .clue-modal .vignette{font-size:18px;margin:18px 0 20px;line-height:1.55;}
+  .clue-modal .answer{background:var(--teal-pale);border-radius:10px;padding:16px;font-size:15.5px;display:none;}
+  .clue-modal .answer.show{display:block;}
+  .clue-modal .answer strong{color:var(--teal-dark);}
+  .clue-modal .modal-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;}
+  .btn{font-family:'Public Sans';font-weight:600;font-size:14px;padding:10px 18px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer;}
+  .btn.secondary{background:transparent;color:var(--teal-dark);}
+  .btn.ghost{background:transparent;color:var(--ink-soft);border-color:var(--line);}
+  .btn:hover{opacity:.9;}
+  .close-x{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;color:var(--ink-soft);cursor:pointer;}
+
+  /* ---- Screen or Surveil ---- */
+  .scenario-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;margin-bottom:18px;}
+  .scenario-num{font-family:'IBM Plex Mono';font-size:12px;color:var(--teal);font-weight:600;}
+  .scenario-text{font-size:16px;margin:10px 0 18px;}
+  .choice-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .choice-btn{flex:1;min-width:150px;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-family:'Public Sans';font-weight:600;font-size:13.5px;cursor:pointer;color:var(--ink);}
+  .choice-btn:hover{border-color:var(--teal);}
+  .choice-btn.correct{background:var(--teal-pale);border-color:var(--teal);color:var(--teal-dark);}
+  .choice-btn.incorrect{background:var(--brick-pale);border-color:var(--brick);color:var(--brick);}
+  .explain{margin-top:14px;padding:14px;background:var(--amber-pale);border-radius:8px;font-size:14.5px;display:none;}
+  .explain.show{display:block;}
+  #scenario-nav{display:flex;justify-content:space-between;margin-top:6px;}
+
+  /* ---- Flashcards ---- */
+  .flash-filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;max-width:600px;margin-left:auto;margin-right:auto;justify-content:center;}
+  .filter-chip{
+    font-family:'IBM Plex Mono';font-size:12px;font-weight:600;
+    padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink-soft);cursor:pointer;transition:all .12s ease;
+  }
+  .filter-chip.active{background:var(--teal-pale);border-color:var(--teal);color:var(--teal-dark);}
+  .filter-chip:hover{border-color:var(--teal);}
+  .filter-chip.filter-all{background:var(--teal-dark);color:#fff;border-color:var(--teal-dark);}
+  .flash-wrap{max-width:520px;margin:0 auto;}
+  .flashcard{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    min-height:220px;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:32px;cursor:pointer;font-size:17px;position:relative;
+  }
+  .flashcard .side-label{position:absolute;top:16px;left:20px;font-family:'IBM Plex Mono';font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;}
+  .flash-actions{display:flex;gap:10px;justify-content:center;margin-top:18px;}
+  .flash-progress{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:10px;font-family:'IBM Plex Mono';}
+
+  /* ---- References ---- */
+  .ref-item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:10px;}
+  .ref-item .ref-cite{font-size:14.5px;margin-bottom:6px;}
+  .ref-item a{color:var(--teal-dark);font-size:13.5px;text-decoration:none;border-bottom:1px solid var(--teal);}
+  .ref-item a:hover{color:var(--teal);}
+  .ref-note{font-size:13px;color:var(--ink-soft);margin-top:6px;}
+
+  footer{text-align:center;color:var(--ink-soft);font-size:12.5px;margin-top:40px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="curve" viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 180 C 80 170, 100 60, 180 40 S 300 10, 330 8" stroke="#2F6F5E" stroke-width="2" fill="none"/>
+      <path d="M10 195 C 90 190, 120 110, 190 90 S 300 40, 330 30" stroke="#D6A24C" stroke-width="2" fill="none" opacity="0.7"/>
+    </svg>
+    <div class="eyebrow">Primary care · developmental surveillance</div>
+    <h1>Developmental Milestones in Practice</h1>
+    <p>Teaching tool for learners, based on the 2022 CDC/AAP evidence-informed milestones (≥75% criterion).</p>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="jeopardy" class="active">Case-Vignette Jeopardy</button>
+    <button data-tab="screen">Screen or Surveil?</button>
+    <button data-tab="flash">Practice Flashcards</button>
+    <button data-tab="refs">References</button>
+  </nav>
+
+  <!-- ===================== JEOPARDY ===================== -->
+  <section class="panel active" id="panel-jeopardy">
+    <h2 class="section-title">Case-Vignette Jeopardy</h2>
+    <p class="section-sub">Each clue is a short clinical vignette, not a trivia question — teams identify the milestone(s) and the age they're expected. Click a value to reveal, discuss, then reveal the answer.</p>
+
+    <div class="scoreboard" id="scoreboard"></div>
+    <button id="add-team">+ Add team</button>
+
+    <div class="board-wrap"><div class="board" id="board"></div></div>
+  </section>
+
+  <div class="clue-modal-backdrop" id="clue-backdrop">
+    <div class="clue-modal">
+      <button class="close-x" id="clue-close">✕</button>
+      <span class="cat-tag" id="modal-cat"></span>
+      <span class="pts" id="modal-pts"></span>
+      <div class="vignette" id="modal-vignette"></div>
+      <div class="answer" id="modal-answer"></div>
+      <div class="modal-actions">
+        <button class="btn secondary" id="reveal-btn">Reveal answer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SCREEN OR SURVEIL ===================== -->
+  <section class="panel" id="panel-screen">
+    <h2 class="section-title">Screen or Surveil?</h2>
+    <p class="section-sub">A decision-scenario walkthrough, not a definitions quiz. For each visit, decide: continue routine surveillance, administer a standardized screen now, or refer directly to Early Intervention.</p>
+    <div id="scenario-container"></div>
+    <div id="scenario-nav">
+      <button class="btn ghost" id="scenario-prev">← Previous</button>
+      <span id="scenario-count" style="align-self:center;font-family:'IBM Plex Mono';font-size:13px;color:var(--ink-soft);"></span>
+      <button class="btn ghost" id="scenario-next">Next →</button>
+    </div>
+  </section>
+
+  <!-- ===================== FLASHCARDS ===================== -->
+  <section class="panel" id="panel-flash">
+    <h2 class="section-title">Practice Flashcards</h2>
+    <p class="section-sub">Optional, ungated, no login. Browse whenever — nothing here is tracked or required between sessions. Filter by age below, then click a card to flip it.</p>
+    <div class="flash-filter" id="flash-filter"></div>
+    <div class="flash-wrap">
+      <div class="flashcard" id="flashcard">
+        <span class="side-label" id="flash-side">age &amp; domain</span>
+        <span id="flash-text"></span>
+      </div>
+      <div class="flash-actions">
+        <button class="btn secondary" id="flash-shuffle">Shuffle deck</button>
+        <button class="btn" id="flash-next">Next card →</button>
+      </div>
+      <div class="flash-progress" id="flash-progress"></div>
+    </div>
+  </section>
+
+  <!-- ===================== REFERENCES ===================== -->
+  <section class="panel" id="panel-refs">
+    <h2 class="section-title">References</h2>
+    <p class="section-sub">Sources link out to the original or publicly hosted copy rather than being reproduced here. Two are subscription-limited — use your institutional access to read the full text.</p>
+
+    <div class="ref-item">
+      <div class="ref-cite"><strong>Zubler JM, Wiggins LD, Macias MM, et al.</strong> Evidence-Informed Milestones for Developmental Surveillance Tools. <em>Pediatrics.</em> 2022;149(3):e2021052138.</div>
+      <a href="https://doi.org/10.1542/peds.2021-052138" target="_blank">doi.org/10.1542/peds.2021-052138</a> &nbsp;·&nbsp;
+      <a href="https://stacks.cdc.gov/view/cdc/122643/cdc_122643_DS1.pdf" target="_blank">Full text (CDC, public)</a>
+      <div class="ref-note">Primary source for all domain milestone content in this game — full author manuscript openly hosted by CDC.</div>
+    </div>
+
+    <div class="ref-item">
+      <div class="ref-cite"><strong>Koopman JJ, Fiore DC, Thiele K.</strong> Approach to Developmental Screening and Surveillance in Young Children. <em>American Family Physician.</em> 2025.</div>
+      <a href="https://pubmed.ncbi.nlm.nih.gov/40736494/" target="_blank">PubMed (PMID 40736494)</a>
+      <div class="ref-note">Subscription-limited — requires AAFP or institutional access for full text.</div>
+    </div>
+
+    <div class="ref-item">
+      <div class="ref-cite"><strong>Lipkin PH, Macias MM;</strong> AAP Council on Children with Disabilities. Promoting Optimal Development: Identifying Infants and Young Children With Developmental Disorders Through Developmental Surveillance and Screening. <em>Pediatrics.</em> 2020;145(1):e20193449.</div>
+      <a href="https://doi.org/10.1542/peds.2019-3449" target="_blank">doi.org/10.1542/peds.2019-3449</a> &nbsp;·&nbsp;
+      <a href="https://pubmed.ncbi.nlm.nih.gov/31843861/" target="_blank">PubMed</a>
+      <div class="ref-note">Source of the surveillance vs. screening definitions and the AAP screening schedule used in "Screen or Surveil?" — subscription-limited.</div>
+    </div>
+
+    <div class="ref-item">
+      <div class="ref-cite"><strong>CDC.</strong> Learn the Signs. Act Early.</div>
+      <a href="https://www.cdc.gov/ncbddd/actearly/" target="_blank">cdc.gov/ncbddd/actearly</a>
+      <div class="ref-note">Public-domain, parent-facing implementation of the same evidence base — free milestone checklists, tips, and the Milestone Tracker app. Worth pointing families to directly.</div>
+    </div>
+
+    <div class="ref-item">
+      <div class="ref-cite"><strong>Pennsylvania Early Intervention (CONNECT)</strong> — statewide referral line, birth–3, all counties.</div>
+      <span style="font-family:'IBM Plex Mono';font-size:14px;">1-800-692-7288</span>
+      <div class="ref-note">For Philadelphia specifically: Elwyn holds the city's contract for ages 3–5 (Part B) only. Birth–3 referrals (Part C) route through the county system via this statewide line, not through Elwyn.</div>
+    </div>
+  </section>
+
+  <footer>Built for internal residency teaching use. Milestone content sourced and cited above — verify against current CDC/AAP materials before clinical use.</footer>
+</div>
+
+<script>
+/* ---------- TAB SWITCHING ---------- */
+const tabs = document.querySelectorAll('nav.tabs button');
+tabs.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    tabs.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('section.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- JEOPARDY DATA ---------- */
+const categories = ["Social-Emotional","Language","Cognitive","Motor","Screening & Referral"];
+const jeopardy = {
+  "Social-Emotional":[
+    {pts:100, age:"—", vignette:"A baby cries and reaches for her father when a babysitter she's met twice tries to hold her. When Dad steps into the next room, she fusses and looks toward the door.", answer:"<strong>9 months</strong> — is shy/clingy/fearful around strangers; reacts when you leave (looks, reaches, or cries)."},
+    {pts:200, age:"—", vignette:"At a birthday party, a child wanders a few feet from her mother chasing bubbles, but keeps glancing back to make sure her mom is still on the bench.", answer:"<strong>18 months</strong> — moves away from you, but looks to make sure you are close by."},
+    {pts:300, age:"—", vignette:"During a well visit, a baby brightens and makes eye contact when her mother leans in and talks softly. She settles within a minute or two of being picked up.", answer:"<strong>2 months</strong> — looks at your face; calms down when spoken to or picked up."},
+    {pts:400, age:"—", vignette:"At daycare drop-off, a child cries for a few minutes after his mother leaves, but is calm and playing with blocks by the time she calls to check ten minutes later.", answer:"<strong>3 years</strong> — calms down within about 10 minutes of separation. (SME-flagged as a milestone where more research would help — good discussion point on why some milestones carry weaker evidence.)"},
+    {pts:500, age:"—", vignette:"At a well visit, a child proudly shows his mom a toy truck, and claps when the visit ends with balloons in the waiting room.", answer:"<strong>15 months</strong> — shows you an object he likes; claps when excited."}
+  ],
+  "Language":[
+    {pts:100, age:"—", vignette:"A child points at the refrigerator and looks at his mom until she opens it and offers him a snack.", answer:"<strong>15 months</strong> — points to ask for something or to get help."},
+    {pts:200, age:"—", vignette:"A baby coos and makes vowel sounds back and forth when his grandmother leans over the crib and starts chatting with him.", answer:"<strong>4 months</strong> — makes sounds back when you talk to him; cooing."},
+    {pts:300, age:"—", vignette:"A child asks \"where's grandma going?\" when she picks up her keys. A stranger at the park can understand most of what the child says.", answer:"<strong>3 years</strong> — asks who/what/where/why questions; talks well enough for others to understand most of the time."},
+    {pts:400, age:"—", vignette:"A baby babbles \"bababa\" and \"mamama\" repeatedly during tummy time, and lifts her arms up when she sees her dad approaching to pick her up.", answer:"<strong>9 months</strong> — makes varied babbled sounds; lifts arms to be picked up."},
+    {pts:500, age:"—", vignette:"A child says \"more juice\" at snack time, and correctly points to her nose and belly when asked to show them.", answer:"<strong>24 months</strong> — says at least 2 words together; points to ≥2 body parts on request."}
+  ],
+  "Cognitive":[
+    {pts:100, age:"—", vignette:"A child holds a water bottle in one hand while twisting the cap off with the other, and enjoys pushing buttons on a toy piano.", answer:"<strong>24 months</strong> — holds something in one hand while using the other; tries switches, knobs, or buttons."},
+    {pts:200, age:"—", vignette:"A parent hides his child's favorite toy under a blanket during play. The baby immediately pulls the blanket off to find it.", answer:"<strong>12 months</strong> — looks for things she sees you hide (object permanence)."},
+    {pts:300, age:"—", vignette:"Asked to \"put the doll down and close the door,\" a child does both steps in order. Shown a red block, he points to it when asked which one is red.", answer:"<strong>30 months</strong> — follows 2-step instructions; shows she knows at least 1 color."},
+    {pts:400, age:"—", vignette:"At daycare, a child stacks two blocks on top of each other unprompted, and holds a play phone up to her ear.", answer:"<strong>15 months</strong> — stacks at least 2 small objects; tries to use things the right way, like a phone."},
+    {pts:500, age:"—", vignette:"A baby stares intently at a rattle held in front of her for several seconds before losing interest.", answer:"<strong>2 months</strong> — looks at a toy for several seconds."}
+  ],
+  "Motor":[
+    {pts:100, age:"—", vignette:"A baby gets himself into a sitting position without help, and rakes a puff of cereal toward himself with his fingers.", answer:"<strong>9 months</strong> — gets to a sitting position by herself; uses fingers to rake food."},
+    {pts:200, age:"—", vignette:"A child strings large wooden beads onto a shoelace, and uses a fork to eat most of his dinner without much spilling.", answer:"<strong>3 years</strong> — strings items together, like large beads; uses a fork."},
+    {pts:300, age:"—", vignette:"A child takes a few wobbly steps across the living room, away from the couch she'd been holding onto.", answer:"<strong>15 months</strong> — takes a few steps on his own."},
+    {pts:400, age:"—", vignette:"During tummy time, a baby lifts her head briefly and moves both arms and legs with smoother, less jerky movements.", answer:"<strong>2 months</strong> — holds head up when on tummy; moves both arms and both legs."},
+    {pts:500, age:"—", vignette:"A child kicks a ball across the yard, and walks up a few stairs holding the railing.", answer:"<strong>24 months</strong> — kicks a ball; walks up a few stairs with or without help."}
+  ],
+  "Screening & Referral":[
+    {pts:100, age:"—", vignette:"At what age(s) does the AAP recommend a standardized, validated general developmental screening tool be administered?", answer:"<strong>9, 18, and 30 months.</strong> (Surveillance still happens at every visit — this is specifically when a validated tool is used.)"},
+    {pts:200, age:"—", vignette:"At what age(s) does the AAP recommend autism-specific screening?", answer:"<strong>18 and 24 months.</strong>"},
+    {pts:300, age:"—", vignette:"Name the validated tool used specifically for autism screening.", answer:"<strong>M-CHAT-R/F</strong> — Modified Checklist for Autism in Toddlers, Revised, with Follow-Up."},
+    {pts:400, age:"—", vignette:"A school-age child has a documented developmental delay or learning disability. Name the two programs/plans a school might provide, and how they differ.", answer:"<strong>IEP</strong> — Individualized Education Program (under IDEA): for a child who qualifies under a specific disability category and needs specialized instruction, not just accommodations.<br><br><strong>504 Plan</strong> — under Section 504 of the Rehabilitation Act: for a child whose disability substantially limits a major life activity but who can access general education with accommodations, without needing specialized instruction."},
+    {pts:500, age:"—", vignette:"Name two AAP-recommended validated tools for general developmental screening.", answer:"Any two of: <strong>ASQ-3</strong> — Ages & Stages Questionnaires, Third Edition. <strong>PEDS</strong> — Parents' Evaluation of Developmental Status. <strong>SWYC</strong> — Survey of Well-being of Young Children."}
+  ]
+};
+
+const board = document.getElementById('board');
+categories.forEach(cat=>{
+  const head = document.createElement('div');
+  head.className='cat-head';
+  head.textContent=cat;
+  board.appendChild(head);
+  jeopardy[cat].forEach(clue=>{
+    const cell = document.createElement('button');
+    cell.className='clue-cell';
+    cell.textContent = clue.pts;
+    cell.addEventListener('click', ()=>openClue(cat, clue, cell));
+    board.appendChild(cell);
+  });
+});
+
+const backdrop = document.getElementById('clue-backdrop');
+function openClue(cat, clue, cell){
+  document.getElementById('modal-cat').textContent = cat;
+  document.getElementById('modal-pts').textContent = "$"+clue.pts;
+  document.getElementById('modal-vignette').textContent = clue.vignette;
+  const ans = document.getElementById('modal-answer');
+  ans.innerHTML = clue.answer;
+  ans.classList.remove('show');
+  document.getElementById('reveal-btn').textContent = "Reveal answer";
+  document.getElementById('reveal-btn').onclick = ()=>{
+    ans.classList.toggle('show');
+  };
+  backdrop.classList.add('open');
+  cell.classList.add('used');
+}
+document.getElementById('clue-close').addEventListener('click', ()=>backdrop.classList.remove('open'));
+backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) backdrop.classList.remove('open'); });
+
+/* ---------- SCOREBOARD ---------- */
+const scoreboard = document.getElementById('scoreboard');
+let teamCount = 0;
+function addTeam(name){
+  teamCount++;
+  const el = document.createElement('div');
+  el.className='team';
+  el.innerHTML = `
+    <input class="team-name" value="${name}">
+    <button class="minus">–</button>
+    <span class="score">0</span>
+    <button class="plus">+</button>
+  `;
+  const scoreEl = el.querySelector('.score');
+  let score = 0;
+  el.querySelector('.plus').onclick = ()=>{ score+=100; scoreEl.textContent=score; };
+  el.querySelector('.minus').onclick = ()=>{ score-=100; scoreEl.textContent=score; };
+  scoreboard.appendChild(el);
+}
+addTeam("Team 1");
+addTeam("Team 2");
+document.getElementById('add-team').addEventListener('click', ()=>addTeam("Team "+(teamCount+1)));
+
+/* ---------- SCREEN OR SURVEIL ---------- */
+const scenarios = [
+  {
+    text:"9-month well visit. No parental concerns. Meeting all expected milestones.",
+    choices:["Continue surveillance only","Administer standardized screen now","Refer directly to Early Intervention"],
+    correct:1,
+    explain:"9 months is one of the AAP's three scheduled general-screening ages (9/18/30mo) — administer the standardized screen regardless of whether concerns were raised, in addition to ongoing surveillance."
+  },
+  {
+    text:"12-month well visit — not a scheduled general-screening age. No parental concerns. Child is cruising along furniture, babbling varied sounds, and using a pincer grasp.",
+    choices:["Continue surveillance only","Administer standardized screen now","Refer directly to Early Intervention"],
+    correct:0,
+    explain:"Not a scheduled screening age, no concern raised, and milestones are on track — routine surveillance continues, no screen or referral indicated here."
+  },
+  {
+    text:"4-month well visit. Meeting all milestones. No concerns from parents or your observation.",
+    choices:["Continue surveillance only","Administer standardized screen now","Refer directly to Early Intervention"],
+    correct:0,
+    explain:"4 months isn't a scheduled general-screening age, and nothing here — no concern, no missed milestone — indicates a need to screen early. Surveillance continues as usual."
+  },
+  {
+    text:"24-month well visit. Standardized general screen comes back positive for a language delay.",
+    choices:["Continue surveillance, recheck at 30mo","Repeat the screen in a few months to confirm","Refer directly to Early Intervention"],
+    correct:2,
+    explain:"A positive screen should prompt referral, not a wait-and-recheck approach — repeating screens to 'confirm' a positive result delays access to services a child may need."
+  },
+  {
+    text:"15-month well visit. Parent is worried the child isn't pointing to request things; several other language milestones for this age are also absent. No screen has been done yet.",
+    choices:["Wait to screen before referring","Refer directly to Early Intervention now","Reassure — pointing is often delayed and not concerning"],
+    correct:1,
+    explain:"Referral to EI does not require a completed screen first — a specific parental concern plus observed missing milestones is sufficient to refer directly. Screening and referral aren't strictly sequential gatekeeping steps."
+  },
+  {
+    text:"18-month well visit. Family history of autism — an older brother was diagnosed.",
+    choices:["Administer the general screen only","Administer the autism-specific screen only","Administer both"],
+    correct:2,
+    explain:"18 months is a scheduled age for both the general screen (9/18/30mo) and the autism-specific screen (18/24mo) regardless of history — and a positive family history of autism in a sibling is itself a recognized risk factor that reinforces the need for careful autism-specific screening here, not just routine scheduling."
+  },
+  {
+    text:"18-month well visit. Child has an isolated speech/language delay — no words yet — but is otherwise meeting motor, cognitive, and social-emotional milestones. Passed the newborn hearing screen.",
+    choices:["Continue surveillance only","Refer to Early Intervention only","Refer to both Early Intervention and audiology"],
+    correct:2,
+    explain:"An isolated speech/language delay should always prompt a referral for a formal audiology evaluation, in addition to Early Intervention — even with a normal newborn hearing screen, since hearing loss can be acquired or progressive later. Don't assume hearing is fine based on the newborn screen alone."
+  },
+  {
+    text:"24-month well visit. M-CHAT-R/F comes back positive.",
+    choices:["Repeat the M-CHAT-R/F follow-up questions and reassess in 3 months before acting","Refer for further autism evaluation and Early Intervention now","Continue surveillance only, since 24 months is young for a diagnosis"],
+    correct:1,
+    explain:"A positive autism screen should prompt prompt referral for further evaluation and EI services — early intervention benefits are time-sensitive, and referral doesn't require a confirmed diagnosis first."
+  }
+];
+let scenarioIdx = 0;
+function renderScenario(){
+  const s = scenarios[scenarioIdx];
+  const c = document.getElementById('scenario-container');
+  c.innerHTML = `
+    <div class="scenario-card">
+      <div class="scenario-num">Scenario ${scenarioIdx+1} of ${scenarios.length}</div>
+      <div class="scenario-text">${s.text}</div>
+      <div class="choice-row">
+        ${s.choices.map((choice,i)=>`<button class="choice-btn" data-i="${i}">${choice}</button>`).join('')}
+      </div>
+      <div class="explain" id="scenario-explain">${s.explain}</div>
+    </div>
+  `;
+  document.getElementById('scenario-count').textContent = (scenarioIdx+1)+" / "+scenarios.length;
+  c.querySelectorAll('.choice-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const i = parseInt(btn.dataset.i);
+      c.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+      if(i===s.correct){ btn.classList.add('correct'); }
+      else{
+        btn.classList.add('incorrect');
+        c.querySelector(`[data-i="${s.correct}"]`).classList.add('correct');
+      }
+      document.getElementById('scenario-explain').classList.add('show');
+    });
+  });
+}
+renderScenario();
+document.getElementById('scenario-prev').addEventListener('click', ()=>{
+  scenarioIdx = (scenarioIdx-1+scenarios.length)%scenarios.length;
+  renderScenario();
+});
+document.getElementById('scenario-next').addEventListener('click', ()=>{
+  scenarioIdx = (scenarioIdx+1)%scenarios.length;
+  renderScenario();
+});
+
+/* ---------- FLASHCARDS ---------- */
+const flashcards = [
+  {ageGroup:"2 months", domain:"Social-Emotional", milestone:"Looks at your face; calms down when spoken to or picked up.", age:"2 months"},
+  {ageGroup:"2 months", domain:"Language", milestone:"Makes sounds other than crying; reacts to loud sounds.", age:"2 months"},
+  {ageGroup:"2 months", domain:"Cognitive", milestone:"Watches you as you move; looks at a toy for several seconds.", age:"2 months"},
+  {ageGroup:"2 months", domain:"Motor", milestone:"Holds head up on tummy; moves both arms and legs; opens hands briefly.", age:"2 months"},
+  {ageGroup:"4 months", domain:"Social-Emotional", milestone:"Smiles on his own to get attention; chuckles when you try to make him laugh.", age:"4 months"},
+  {ageGroup:"4 months", domain:"Language", milestone:"Makes sounds like 'oooo' and 'aahh' (cooing); turns head toward your voice.", age:"4 months"},
+  {ageGroup:"4 months", domain:"Cognitive", milestone:"Opens mouth toward breast/bottle if hungry; looks at his own hands with interest.", age:"4 months"},
+  {ageGroup:"4 months", domain:"Motor", milestone:"Holds head steady without support; pushes up on forearms during tummy time.", age:"4 months"},
+  {ageGroup:"6 months", domain:"Social-Emotional", milestone:"Knows familiar people; likes to look at herself in the mirror; laughs.", age:"6 months"},
+  {ageGroup:"6 months", domain:"Language", milestone:"Takes turns making sounds with you; blows raspberries; squeals.", age:"6 months"},
+  {ageGroup:"6 months", domain:"Cognitive", milestone:"Puts things in mouth to explore; reaches for a wanted toy.", age:"6 months"},
+  {ageGroup:"6 months", domain:"Motor", milestone:"Rolls tummy-to-back; pushes up on straight arms; leans on hands while sitting.", age:"6 months"},
+  {ageGroup:"9 months", domain:"Social-Emotional", milestone:"Wary/clingy with strangers; reacts when you leave; smiles/laughs at peekaboo.", age:"9 months"},
+  {ageGroup:"9 months", domain:"Language", milestone:"Makes varied babbled sounds ('mamama', 'babababa'); lifts arms to be picked up.", age:"9 months"},
+  {ageGroup:"9 months", domain:"Cognitive", milestone:"Looks for objects dropped out of sight; bangs two things together.", age:"9 months"},
+  {ageGroup:"9 months", domain:"Motor", milestone:"Sits without support; gets to sitting alone; rakes food with fingers; transfers objects hand to hand.", age:"9 months"},
+  {ageGroup:"12 months", domain:"Social-Emotional", milestone:"Plays interactive games with you, like pat-a-cake.", age:"12 months"},
+  {ageGroup:"12 months", domain:"Language", milestone:"Waves bye-bye; uses a special name for a parent; pauses/stops briefly to 'no'.", age:"12 months"},
+  {ageGroup:"12 months", domain:"Cognitive", milestone:"Puts an object in a container; looks for a hidden toy.", age:"12 months"},
+  {ageGroup:"12 months", domain:"Motor", milestone:"Pulls to stand; cruises holding furniture; uses pincer grasp.", age:"12 months"},
+  {ageGroup:"15 months", domain:"Social-Emotional", milestone:"Imitates other children's play; shows you a liked object; hugs a stuffed toy.", age:"15 months"},
+  {ageGroup:"15 months", domain:"Language", milestone:"Attempts 1–2 words beyond mama/dada; points to request help.", age:"15 months"},
+  {ageGroup:"15 months", domain:"Cognitive", milestone:"Attempts to use objects correctly (phone, cup, book); stacks 2 small objects.", age:"15 months"},
+  {ageGroup:"15 months", domain:"Motor", milestone:"Takes a few independent steps; self-feeds with fingers.", age:"15 months"},
+  {ageGroup:"18 months", domain:"Social-Emotional", milestone:"Moves away but checks back for you; points to show interest; helps with dressing.", age:"18 months"},
+  {ageGroup:"18 months", domain:"Language", milestone:"Says ≥3 words beyond mama/dada; follows a 1-step direction without gesture cues.", age:"18 months"},
+  {ageGroup:"18 months", domain:"Cognitive", milestone:"Imitates chores (sweeping); plays with toys functionally (pushes a car).", age:"18 months"},
+  {ageGroup:"18 months", domain:"Motor", milestone:"Walks independently; scribbles; attempts a spoon; climbs on/off furniture unassisted.", age:"18 months"},
+  {ageGroup:"24 months", domain:"Social-Emotional", milestone:"Notices when others are hurt/upset; looks to your face in new situations (social referencing).", age:"24 months"},
+  {ageGroup:"24 months", domain:"Language", milestone:"Combines 2 words ('more milk'); points to ≥2 body parts; uses gestures beyond wave/point.", age:"24 months"},
+  {ageGroup:"24 months", domain:"Cognitive", milestone:"Holds an object in one hand while manipulating with the other; operates switches/buttons.", age:"24 months"},
+  {ageGroup:"24 months", domain:"Motor", milestone:"Kicks a ball; runs; walks up steps with/without help; eats with a spoon.", age:"24 months"},
+  {ageGroup:"30 months", domain:"Social-Emotional", milestone:"Plays alongside peers; seeks praise ('Look at me!'); follows simple routines on request.", age:"30 months"},
+  {ageGroup:"30 months", domain:"Language", milestone:"~50-word vocabulary; combines ≥2 words including an action word; uses pronouns.", age:"30 months"},
+  {ageGroup:"30 months", domain:"Cognitive", milestone:"Pretend play; simple problem-solving; follows 2-step instructions; identifies ≥1 color.", age:"30 months"},
+  {ageGroup:"30 months", domain:"Motor", milestone:"Twists objects (doorknobs, lids); jumps with both feet off the ground; turns book pages one at a time.", age:"30 months"},
+  {ageGroup:"3 years", domain:"Social-Emotional", milestone:"Recovers within ~10 min of separation; joins other children in play.", age:"3 years"},
+  {ageGroup:"3 years", domain:"Language", milestone:"Sustains a 2-exchange conversation; asks who/what/where/why; mostly intelligible to strangers.", age:"3 years"},
+  {ageGroup:"3 years", domain:"Cognitive", milestone:"Draws a circle when shown how; avoids touching hot objects after being warned.", age:"3 years"},
+  {ageGroup:"3 years", domain:"Motor", milestone:"Strings large beads; dresses self partially; uses a fork.", age:"3 years"},
+  {ageGroup:"Screening & Referral", domain:"Screening", milestone:"AAP-recommended age(s) for general developmental screening with a validated tool.", age:"9, 18, and 30 months"},
+  {ageGroup:"Screening & Referral", domain:"Screening", milestone:"AAP-recommended age(s) for autism-specific screening (M-CHAT-R/F).", age:"18 and 24 months"},
+  {ageGroup:"Screening & Referral", domain:"Referral", milestone:"Is a confirmed diagnosis required before referring a child to Early Intervention?", age:"No — anyone can refer on suspicion of delay, no diagnosis or completed screen required first."},
+  {ageGroup:"Screening & Referral", domain:"Philadelphia-specific", milestone:"Which agency holds Philadelphia's early intervention contract for ages 3–5 (not birth–3)?", age:"Elwyn — birth–3 (Part C) routes through the county system via PA CONNECT: 1-800-692-7288."}
+];
+const ageGroups = ["2 months","4 months","6 months","9 months","12 months","15 months","18 months","24 months","30 months","3 years","Screening & Referral"];
+let selectedAgeGroups = new Set(ageGroups);
+let deck = [...flashcards];
+let flashIdx = 0;
+let flipped = false;
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+function applyFilter(){
+  deck = shuffle(flashcards.filter(c=>selectedAgeGroups.has(c.ageGroup)));
+  flashIdx = 0;
+  if(deck.length===0){
+    document.getElementById('flash-side').textContent = "No cards selected";
+    document.getElementById('flash-text').textContent = "Pick at least one age group above.";
+    document.getElementById('flash-progress').textContent = "";
+    return;
+  }
+  renderFlash();
+}
+function buildFilterUI(){
+  const wrap = document.getElementById('flash-filter');
+  wrap.innerHTML = ageGroups.map(g=>`<button class="filter-chip active" data-group="${g}">${g}</button>`).join('') +
+    `<button class="filter-chip filter-all active" id="filter-all-btn">All</button>`;
+  function refreshChipStyles(){
+    wrap.querySelectorAll('.filter-chip[data-group]').forEach(b=>{
+      b.classList.toggle('active', selectedAgeGroups.has(b.dataset.group));
+    });
+    document.getElementById('filter-all-btn').classList.toggle('active', selectedAgeGroups.size===ageGroups.length);
+  }
+  wrap.querySelectorAll('.filter-chip[data-group]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const g = btn.dataset.group;
+      const allCurrentlySelected = selectedAgeGroups.size===ageGroups.length;
+      if(allCurrentlySelected){
+        // first click after "All": isolate to just this age
+        selectedAgeGroups = new Set([g]);
+      } else if(selectedAgeGroups.has(g)){
+        // already selected on its own/combined: remove it
+        selectedAgeGroups.delete(g);
+      } else{
+        // add this age to the current combination
+        selectedAgeGroups.add(g);
+      }
+      refreshChipStyles();
+      applyFilter();
+    });
+  });
+  document.getElementById('filter-all-btn').addEventListener('click', ()=>{
+    selectedAgeGroups = new Set(ageGroups);
+    refreshChipStyles();
+    applyFilter();
+  });
+}
+function renderFlash(){
+  if(deck.length===0) return;
+  const card = deck[flashIdx];
+  flipped = false;
+  document.getElementById('flash-side').textContent = card.domain;
+  document.getElementById('flash-text').textContent = card.milestone;
+  document.getElementById('flash-progress').textContent = (flashIdx+1)+" / "+deck.length+"  ·  click card to reveal age";
+  document.getElementById('flashcard').dataset.state = "front";
+}
+document.getElementById('flashcard').addEventListener('click', ()=>{
+  if(deck.length===0) return;
+  const card = deck[flashIdx];
+  flipped = !flipped;
+  document.getElementById('flash-text').innerHTML = flipped ? `<strong style="color:var(--teal-dark);font-family:'IBM Plex Mono';font-size:20px;">${card.age}</strong>` : card.milestone;
+});
+document.getElementById('flash-next').addEventListener('click', ()=>{
+  if(deck.length===0) return;
+  flashIdx = (flashIdx+1)%deck.length;
+  renderFlash();
+});
+document.getElementById('flash-shuffle').addEventListener('click', ()=>{
+  deck = shuffle([...deck]);
+  flashIdx = 0;
+  renderFlash();
+});
+buildFilterUI();
+applyFilter();
+</script>
+</body>
+</html>
