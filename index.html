@@ -280,14 +280,14 @@ const jeopardy = {
   ],
   "Language":[
     {pts:100, age:"—", vignette:"A child points at the refrigerator and looks at his mom until she opens it and offers him a snack.", answer:"<strong>15 months</strong> — points to ask for something or to get help."},
-    {pts:200, age:"—", vignette:"A baby coos and makes vowel sounds back and forth when his grandmother leans over the crib and starts chatting with him.", answer:"<strong>4 months</strong> — makes sounds back when you talk to him; cooing."},
+    {pts:200, age:"—", vignette:"A baby blows raspberries and squeals during a diaper change.", answer:"<strong>6 months</strong> — takes turns making sounds with you; blows raspberries; squeals."},
     {pts:300, age:"—", vignette:"A child asks \"where's grandma going?\" when she picks up her keys. A stranger at the park can understand most of what the child says.", answer:"<strong>3 years</strong> — asks who/what/where/why questions; talks well enough for others to understand most of the time."},
     {pts:400, age:"—", vignette:"A baby babbles \"bababa\" and \"mamama\" repeatedly during tummy time, and lifts her arms up when she sees her dad approaching to pick her up.", answer:"<strong>9 months</strong> — makes varied babbled sounds; lifts arms to be picked up."},
     {pts:500, age:"—", vignette:"A child says \"more juice\" at snack time, and correctly points to her nose and belly when asked to show them.", answer:"<strong>24 months</strong> — says at least 2 words together; points to ≥2 body parts on request."}
   ],
   "Cognitive":[
-    {pts:100, age:"—", vignette:"A child holds a water bottle in one hand while twisting the cap off with the other, and enjoys pushing buttons on a toy piano.", answer:"<strong>24 months</strong> — holds something in one hand while using the other; tries switches, knobs, or buttons."},
-    {pts:200, age:"—", vignette:"A parent hides his child's favorite toy under a blanket during play. The baby immediately pulls the blanket off to find it.", answer:"<strong>12 months</strong> — looks for things she sees you hide (object permanence)."},
+    {pts:100, age:"—", vignette:"Without anyone showing her how, a child figures out how to twist the doorknob to let herself into the playroom.", answer:"<strong>24 months</strong> — tries switches, knobs, or buttons; holds something in one hand while using the other."},
+    {pts:200, age:"—", vignette:"After watching her older sibling do it, a child picks up a small broom and mimics sweeping the floor.", answer:"<strong>18 months</strong> — imitates chores, like sweeping; plays with toys the way they're meant to be used, like pushing a car."},
     {pts:300, age:"—", vignette:"Asked to \"put the doll down and close the door,\" a child does both steps in order. Shown a red block, he points to it when asked which one is red.", answer:"<strong>30 months</strong> — follows 2-step instructions; shows she knows at least 1 color."},
     {pts:400, age:"—", vignette:"At daycare, a child stacks two blocks on top of each other unprompted, and holds a play phone up to her ear.", answer:"<strong>15 months</strong> — stacks at least 2 small objects; tries to use things the right way, like a phone."},
     {pts:500, age:"—", vignette:"A baby stares intently at a rattle held in front of her for several seconds before losing interest.", answer:"<strong>2 months</strong> — looks at a toy for several seconds."}
@@ -538,13 +538,10 @@ function buildFilterUI(){
       const g = btn.dataset.group;
       const allCurrentlySelected = selectedAgeGroups.size===ageGroups.length;
       if(allCurrentlySelected){
-        // first click after "All": isolate to just this age
         selectedAgeGroups = new Set([g]);
       } else if(selectedAgeGroups.has(g)){
-        // already selected on its own/combined: remove it
         selectedAgeGroups.delete(g);
       } else{
-        // add this age to the current combination
         selectedAgeGroups.add(g);
       }
       refreshChipStyles();
